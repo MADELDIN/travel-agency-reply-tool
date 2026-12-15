@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>مُساعد ردود وكالة السفر</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#ffffff; --ink:#12211f; --muted:#5f6f6c;
+    --line:#dfe6e4; --accent:#0f766e; --accent-soft:#e6f2f0; --warn:#b4530a; --warn-soft:#fdf1e3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+  }
+  header{padding:18px 16px 8px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 12px 56px}
+  h1{font-size:1.3rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.92rem;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:14px}
+  .card h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 9px}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:620px){ .grid.two{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:1fr 1fr 1fr} }
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+  input,select,textarea{
+    width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  textarea{resize:vertical;min-height:70px}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(min-width:620px){ .types{grid-template-columns:repeat(4,1fr)} }
+  .type-btn{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 8px;font:inherit;font-size:.9rem;
+    font-weight:600;color:var(--ink);cursor:pointer;text-align:center
+  }
+  .type-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .out-head h3{margin:0;font-size:.95rem}
+  .btn{
+    font:inherit;font-size:.86rem;font-weight:700;border-radius:10px;padding:8px 12px;cursor:pointer;
+    border:1px solid var(--accent);background:var(--accent);color:#fff
+  }
+  .btn.ghost{background:#fff;color:var(--accent)}
+  .btn.small{padding:5px 10px;font-size:.8rem}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .badge{font-size:.75rem;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+  .badge.edit{background:var(--warn-soft);color:var(--warn)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:.76rem;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 9px}
+  .chip.ok{background:var(--accent-soft);color:var(--accent)}
+  #arOut,#enOut{min-height:300px;line-height:1.8}
+  #arOut{font-size:.95rem}
+  .foot{color:var(--muted);font-size:.78rem;text-align:center;margin-top:22px}
+  .save{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 60%,transparent);padding:10px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:.92rem}
+  .copied{color:var(--accent);font-size:.78rem;font-weight:700}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>مُساعد ردود وكالة السفر</h1>
+  <p class="sub">اكتب بيانات العميل والرحلة، وطلّع رد جاهز بالعربي والإنجليزي في ثانية. كل حاجة بتشتغل على جهازك، من غير إنترنت.</p>
+</header>
+
+<div class="wrap">
+
+  <section class="card">
+    <h2><span class="n">1</span> نوع الرد</h2>
+    <div class="types" id="types">
+      <button class="type-btn" data-type="quote" aria-pressed="true">عرض سعر</button>
+      <button class="type-btn" data-type="confirm" aria-pressed="false">تأكيد حجز</button>
+      <button class="type-btn" data-type="cancel" aria-pressed="false">إلغاء / استرداد</button>
+      <button class="type-btn" data-type="enquiry" aria-pressed="false">استفسار عام</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span> العميل</h2>
+    <div class="grid two">
+      <div>
+        <label for="customerName">اسم العميل</label>
+        <input id="customerName" placeholder="مثال: أحمد سامي">
+      </div>
+      <div>
+        <label for="customerMsg">رسالة العميل (للمراجعة بس)</label>
+        <textarea id="customerMsg" placeholder="الصق رسالة العميل هنا"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span> تفاصيل الرحلة</h2>
+    <div class="grid two">
+      <div>
+        <label for="destination">الوجهة</label>
+        <input id="destination" placeholder="مثال: شرم الشيخ">
+      </div>
+      <div>
+        <label for="bookingRef">رقم الحجز / المرجع</label>
+        <input id="bookingRef" placeholder="مثال: TRV-2481">
+      </div>
+      <div>
+        <label for="dateFrom">تاريخ السفر</label>
+        <input id="dateFrom" type="date">
+      </div>
+      <div>
+        <label for="dateTo">تاريخ العودة</label>
+        <input id="dateTo" type="date">
+      </div>
+      <div class="grid three" style="grid-column:1/-1;gap:10px">
+        <div>
+          <label for="adults">بالغين</label>
+          <input id="adults" type="number" min="0" step="1" placeholder="2">
+        </div>
+        <div>
+          <label for="children">أطفال</label>
+          <input id="children" type="number" min="0" step="1" placeholder="0">
+        </div>
+        <div>
+          <label for="nights">عدد الليالي</label>
+          <input id="nights" type="number" min="0" step="1" placeholder="بيتحسب لوحده">
+        </div>
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="inclusions">المشمول في السعر</label>
+        <textarea id="inclusions" placeholder="مثال: طيران ذهاب وعودة، إقامة 5 ليالي فندق 5 نجوم شامل الإفطار، استقبال من المطار، تأشيرة"></textarea>
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="exclusions">غير المشمول (اختياري)</label>
+        <textarea id="exclusions" placeholder="مثال: المصاريف الشخصية، الجولات الاختيارية"></textarea>
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="notes">ملاحظات إضافية (اختياري)</label>
+        <textarea id="notes" placeholder="مثال: الغرف متاحة على أساس التوفر وقت الحجز"></textarea>
+      </div>
+      <details style="grid-column:1/-1">
+        <summary>بيانات النسخة الإنجليزية (اختياري)</summary>
+        <div class="grid two" style="margin-top:10px">
+          <div>
+            <label for="customerNameEn">اسم العميل بالإنجليزي</label>
+            <input id="customerNameEn" dir="ltr" placeholder="Ahmed Samy">
+          </div>
+          <div>
+            <label for="destinationEn">الوجهة بالإنجليزي</label>
+            <input id="destinationEn" dir="ltr" placeholder="Sharm El Sheikh">
+          </div>
+          <div>
+            <label for="agencyNameEn">اسم الوكالة بالإنجليزي</label>
+            <input id="agencyNameEn" dir="ltr" placeholder="Nile Travel">
+          </div>
+          <div>
+            <label for="agentNameEn">اسم الموظف بالإنجليزي</label>
+            <input id="agentNameEn" dir="ltr" placeholder="Mahmoud">
+          </div>
+          <div style="grid-column:1/-1">
+            <label for="inclusionsEn">المشمول بالإنجليزي</label>
+            <textarea id="inclusionsEn" dir="ltr" placeholder="Return flights, 5 nights in a 5-star hotel with breakfast, airport transfer"></textarea>
+          </div>
+        </div>
+        <p class="hint">لو سيبتها فاضية، النسخة الإنجليزية هتستخدم نفس القيم العربية.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span> السعر والشروط</h2>
+    <div class="grid three">
+      <div>
+        <label for="price">السعر</label>
+        <input id="price" placeholder="مثال: 18,500">
+      </div>
+      <div>
+        <label for="currency">العملة</label>
+        <input id="currency" placeholder="EGP" value="EGP">
+      </div>
+      <div>
+        <label for="priceBasis">السعر لكل</label>
+        <select id="priceBasis">
+          <option value="person">للفرد</option>
+          <option value="total">إجمالي</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="validUntil">العرض ساري حتى</label>
+        <input id="validUntil" type="date">
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="paymentTerms">شروط السداد / التأكيد</label>
+        <textarea id="paymentTerms" placeholder="مثال: عربون 30% لتثبيت الحجز، والباقي قبل السفر بـ 14 يوم"></textarea>
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="nextSteps">الخطوات الجاية / المستندات (اختياري)</label>
+        <textarea id="nextSteps" placeholder="مثال: تذاكر الطيران هتوصلك بالإيميل قبل السفر بـ 72 ساعة"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="cancelBox" hidden>
+    <h2><span class="n">5</span> بيانات الإلغاء / الاسترداد</h2>
+    <div class="grid two">
+      <div>
+        <label for="cancelPolicy">سياسة الإلغاء المطبقة</label>
+        <textarea id="cancelPolicy" placeholder="مثال: الإلغاء قبل 15 يوم من السفر بدون رسوم"></textarea>
+      </div>
+      <div>
+        <label for="refundAmount">المبلغ المسترد</label>
+        <input id="refundAmount" placeholder="مثال: 12,000 EGP">
+      </div>
+      <div>
+        <label for="refundTimeline">مدة الاسترداد</label>
+        <input id="refundTimeline" placeholder="مثال: من 7 لـ 14 يوم عمل">
+      </div>
+      <div>
+        <label for="cancelFee">رسوم الإلغاء (اختياري)</label>
+        <input id="cancelFee" placeholder="مثال: 500 EGP">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span> بيانات الوكالة (بتتحفظ على جهازك)</h2>
+    <div class="grid two">
+      <div>
+        <label for="agencyName">اسم الوكالة</label>
+        <input id="agencyName" placeholder="مثال: نايل ترافيل">
+      </div>
+      <div>
+        <label for="agentName">اسم الموظف</label>
+        <input id="agentName" placeholder="مثال: محمود">
+      </div>
+      <div>
+        <label for="agencyPhone">هاتف / واتساب</label>
+        <input id="agencyPhone" placeholder="مثال: 0100 000 0000">
+      </div>
+      <div>
+        <label for="agencyEmail">البريد الإلكتروني</label>
+        <input id="agencyEmail" placeholder="info@example.com">
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="agencyWebsite">الموقع / صفحة التواصل (اختياري)</label>
+        <input id="agencyWebsite" placeholder="example.com">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost small" id="clearSaved" type="button">مسح البيانات المحفوظة</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="out-head">
+      <h3>الرد العربي <span class="badge" id="arBadge">جاهز</span></h3>
+      <div class="row">
+        <button class="btn small" data-copy="ar" type="button">نسخ</button>
+        <button class="btn ghost small" data-reset="ar" type="button" hidden>استرجاع الأصل</button>
+      </div>
+    </div>
+    <textarea id="arOut" dir="rtl" spellcheck="false"></textarea>
+    <div class="chips" id="arChips"></div>
+  </section>
+
+  <section class="card">
+    <div class="out-head">
+      <h3>English reply <span class="badge" id="enBadge">ready</span></h3>
+      <div class="row">
+        <button class="btn small" data-copy="en" type="button">Copy</button>
+        <button class="btn ghost small" data-reset="en" type="button" hidden>Reset</button>
+      </div>
+    </div>
+    <textarea id="enOut" dir="ltr" spellcheck="false"></textarea>
+    <div class="chips" id="enChips"></div>
+  </section>
+
+  <div class="save row">
+    <button class="btn" id="copyBoth" type="button">نسخ الردين (عربي + إنجليزي)</button>
+    <span class="copied" id="copiedMsg" hidden>تم النسخ ✓</span>
+  </div>
+
+  <p class="foot">
+    أي حاجة ناقصة بتظهر بين أقواس مربعة زي <b>[اسم الوجهة]</b> — اكتبها قبل ما تبعت.<br>
+    الأداة مش بتخترع أي معلومة من عندها.
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FIELDS = ["customerName","customerMsg","destination","bookingRef","dateFrom","dateTo","adults","children","nights",
+    "inclusions","exclusions","notes","customerNameEn","destinationEn","inclusionsEn","agencyNameEn","agentNameEn",
+    "price","currency","priceBasis","validUntil","paymentTerms","nextSteps",
+    "cancelPolicy","refundAmount","refundTimeline","cancelFee",
+    "agencyName","agentName","agencyPhone","agencyEmail","agencyWebsite"];
+
+  var state = { type:"quote", edited:{ar:false,en:false} };
+
+  function el(id){ return document.getElementById(id); }
+  function val(id){ return (el(id).value || "").trim(); }
+
+  // ---------- helpers ----------
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = iso.split("-");
+    if(p.length !== 3) return iso;
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+  function calcNights(){
+    var a = val("dateFrom"), b = val("dateTo");
+    if(!a || !b) return "";
+    var d1 = new Date(a + "T00:00:00"), d2 = new Date(b + "T00:00:00");
+    var n = Math.round((d2 - d1) / 86400000);
+    return n > 0 ? String(n) : "";
+  }
+  function nightsValue(){
+    var manual = val("nights");
+    return manual || calcNights();
+  }
+  // placeholder maker per language
+  function mk(lang){
+    return function(v, ar, en){
+      if(v) return v;
+      return "[" + (lang === "ar" ? ar : en) + "]";
+    };
+  }
+  // English overrides: fall back to the Arabic-side value when left empty
+  function enCustomer(){ return val("customerNameEn") || val("customerName"); }
+  function enDest(){ return val("destinationEn") || val("destination"); }
+  function enIncl(){ return val("inclusionsEn") || val("inclusions"); }
+
+  function travellers(lang){
+    var ad = val("adults"), ch = val("children");
+    var out = [];
+    if(lang === "ar"){
+      if(ad) out.push(ad + " بالغ"); else out.push("[عدد البالغين]");
+      if(ch && ch !== "0") out.push(ch + " طفل");
+    } else {
+      if(ad) out.push(ad + (ad === "1" ? " adult" : " adults")); else out.push("[Number of adults]");
+      if(ch && ch !== "0") out.push(ch + (ch === "1" ? " child" : " children"));
+    }
+    return out.join(lang === "ar" ? " + " : " + ");
+  }
+  function priceLine(lang){
+    var p = val("price"), c = val("currency"), basis = val("priceBasis");
+    if(lang === "ar"){
+      var b = basis === "total" ? "إجمالي" : "للفرد";
+      return (p || "[السعر]") + " " + (c || "[العملة]") + " " + b;
+    }
+    var be = basis === "total" ? "total" : "per person";
+    return (p || "[Price]") + " " + (c || "[Currency]") + " " + be;
+  }
+  function dateRange(lang){
+    var from = fmtDate(val("dateFrom")), to = fmtDate(val("dateTo")), n = nightsValue();
+    if(lang === "ar"){
+      if(from && to) return "من " + from + " إلى " + to + (n ? " (" + n + " ليالي)" : "");
+      return "من " + (from || "[تاريخ السفر]") + " إلى " + (to || "[تاريخ العودة]") + (n ? " (" + n + " ليالي)" : "");
+    }
+    if(from && to) return from + " to " + to + (n ? " (" + n + (n === "1" ? " night" : " nights") + ")" : "");
+    return (from || "[Departure date]") + " to " + (to || "[Return date]") + (n ? " (" + n + " nights)" : "");
+  }
+  function signature(lang){
+    var t = mk(lang);
+    var name = t(lang === "ar" ? val("agentName") : (val("agentNameEn") || val("agentName")), "اسم الموظف", "Agent name");
+    var agency = t(lang === "ar" ? val("agencyName") : (val("agencyNameEn") || val("agencyName")), "اسم الوكالة", "Agency name");
+    var phone = t(val("agencyPhone"), "رقم الهاتف", "Phone number");
+    var email = val("agencyEmail");
+    var site = val("agencyWebsite");
+    if(lang === "ar"){
+      var lines = ["—", name, agency, "هاتف / واتساب: " + phone];
+      if(email) lines.push("بريد: " + email);
+      if(site) lines.push(site);
+      return lines.join("\n");
+    }
+    var l = ["—", name, agency, "Phone / WhatsApp: " + phone];
+    if(email) l.push("Email: " + email);
+    if(site) l.push(site);
+    return l.join("\n");
+  }
+
+  // ---------- templates ----------
+  function quote(lang){
+    var t = mk(lang), c = t(lang === "ar" ? val("customerName") : enCustomer(), "اسم العميل", "Customer name");
+    var agency = t(lang === "ar" ? val("agencyName") : (val("agencyNameEn") || val("agencyName")), "اسم الوكالة", "Agency name");
+    var dest = t(lang === "ar" ? val("destination") : enDest(), "الوجهة", "Destination");
+    if(lang === "ar"){
+      var lines = [
+        "السلام عليكم " + c + "،",
+        "",
+        "شكرًا لتواصلك مع " + agency + ". بخصوص استفسارك عن " + dest + "، دي تفاصيل العرض اللي جهزتهولك:",
+        "",
+        "• الوجهة: " + dest,
+        "• تواريخ السفر: " + dateRange("ar"),
+        "• عدد المسافرين: " + travellers("ar"),
+        "• السعر: " + priceLine("ar"),
+        "• المشمول: " + t(val("inclusions"), "المشمول في السعر", "Inclusions")
+      ];
+      if(val("exclusions")) lines.push("• غير المشمول: " + val("exclusions"));
+      if(val("notes")) lines.push("• ملاحظات: " + val("notes"));
+      lines.push("");
+      lines.push("العرض ساري حتى " + t(fmtDate(val("validUntil")), "تاريخ انتهاء العرض", "Valid-until date") + "، والأسعار والأماكن قابلة للتغيير لحد ما يتم تأكيد الحجز.");
+      lines.push("");
+      lines.push("للتأكيد: " + t(val("paymentTerms"), "شروط السداد", "Payment terms") + ".");
+      lines.push("");
+      lines.push("أي استفسار أنا موجود، وفي انتظار ردك.");
+      lines.push("");
+      lines.push(signature("ar"));
+      return lines.join("\n");
+    }
+    var e = [
+      "Hello " + c + ",",
+      "",
+      "Thank you for contacting " + agency + ". Here is the quote for " + dest + ":",
+      "",
+      "• Destination: " + dest,
+      "• Travel dates: " + dateRange("en"),
+      "• Travellers: " + travellers("en"),
+      "• Price: " + priceLine("en"),
+      "• Included: " + t(lang === "ar" ? val("inclusions") : enIncl(), "المشمول في السعر", "Inclusions")
+    ];
+    if(val("exclusions")) e.push("• Not included: " + val("exclusions"));
+    if(val("notes")) e.push("• Notes: " + val("notes"));
+    e.push("");
+    e.push("This quote is valid until " + t(fmtDate(val("validUntil")), "تاريخ انتهاء العرض", "Valid-until date") + ". Prices and availability can change until the booking is confirmed.");
+    e.push("");
+    e.push("To confirm: " + t(val("paymentTerms"), "شروط السداد", "Payment terms") + ".");
+    e.push("");
+    e.push("Please let me know if you have any questions.");
+    e.push("");
+    e.push(signature("en"));
+    return e.join("\n");
+  }
+
+  function confirm(lang){
+    var t = mk(lang), c = t(lang === "ar" ? val("customerName") : enCustomer(), "اسم العميل", "Customer name");
+    var agency = t(lang === "ar" ? val("agencyName") : (val("agencyNameEn") || val("agencyName")), "اسم الوكالة", "Agency name");
+    var dest = t(lang === "ar" ? val("destination") : enDest(), "الوجهة", "Destination");
+    var ref = t(val("bookingRef"), "رقم الحجز", "Booking reference");
+    if(lang === "ar"){
+      var lines = [
+        "السلام عليكم " + c + "،",
+        "",
+        "بنأكد لك إن حجز " + dest + " تم بنجاح مع " + agency + ". دي تفاصيل الحجز:",
+        "",
+        "• رقم الحجز: " + ref,
+        "• الوجهة: " + dest,
+        "• تواريخ السفر: " + dateRange("ar"),
+        "• عدد المسافرين: " + travellers("ar"),
+        "• السعر: " + priceLine("ar"),
+        "• المشمول: " + t(val("inclusions"), "المشمول في السعر", "Inclusions"),
+        "• السداد: " + t(val("paymentTerms"), "شروط السداد", "Payment terms")
+      ];
+      if(val("notes")) lines.push("• ملاحظات: " + val("notes"));
+      if(val("nextSteps")){
+        lines.push("");
+        lines.push("الخطوات الجاية:");
+        lines.push(val("nextSteps"));
+      }
+      lines.push("");
+      lines.push("احتفظ برقم الحجز ده، وهو المرجع في أي تواصل معانا. لو محتاج أي تعديل كلمني على " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+      lines.push("");
+      lines.push("شكرًا لثقتك في " + agency + ".");
+      lines.push("");
+      lines.push(signature("ar"));
+      return lines.join("\n");
+    }
+    var e = [
+      "Hello " + c + ",",
+      "",
+      "Your booking for " + dest + " with " + agency + " is confirmed. Here are the details:",
+      "",
+      "• Booking reference: " + ref,
+      "• Destination: " + dest,
+      "• Travel dates: " + dateRange("en"),
+      "• Travellers: " + travellers("en"),
+      "• Price: " + priceLine("en"),
+      "• Included: " + t(lang === "ar" ? val("inclusions") : enIncl(), "المشمول في السعر", "Inclusions"),
+      "• Payment: " + t(val("paymentTerms"), "شروط السداد", "Payment terms")
+    ];
+    if(val("notes")) e.push("• Notes: " + val("notes"));
+    if(val("nextSteps")){
+      e.push("");
+      e.push("Next steps:");
+      e.push(val("nextSteps"));
+    }
+    e.push("");
+    e.push("Please keep this booking reference for any correspondence. If you need any change, call me on " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+    e.push("");
+    e.push("Thank you for choosing " + agency + ".");
+    e.push("");
+    e.push(signature("en"));
+    return e.join("\n");
+  }
+
+  function cancel(lang){
+    var t = mk(lang), c = t(lang === "ar" ? val("customerName") : enCustomer(), "اسم العميل", "Customer name");
+    var agency = t(lang === "ar" ? val("agencyName") : (val("agencyNameEn") || val("agencyName")), "اسم الوكالة", "Agency name");
+    var dest = t(lang === "ar" ? val("destination") : enDest(), "الوجهة", "Destination");
+    var ref = t(val("bookingRef"), "رقم الحجز", "Booking reference");
+    if(lang === "ar"){
+      var lines = [
+        "السلام عليكم " + c + "،",
+        "",
+        "استلمنا طلب إلغاء حجز " + dest + " (" + ref + ") وأكدناه. دي التفاصيل:",
+        "",
+        "• سياسة الإلغاء المطبقة: " + t(val("cancelPolicy"), "سياسة الإلغاء", "Cancellation policy"),
+        "• المبلغ المسترد: " + t(val("refundAmount"), "المبلغ المسترد", "Refund amount"),
+        "• مدة الاسترداد: " + t(val("refundTimeline"), "مدة الاسترداد", "Refund timeline")
+      ];
+      if(val("cancelFee")) lines.push("• رسوم الإلغاء: " + val("cancelFee"));
+      lines.push("");
+      lines.push("بنأسف إن الرحلة ماتمتش. لو حابب نأجل السفر بدل الإلغاء، قولي وأنا أشوف لك الخيارات المتاحة قبل ما نقفل الملف.");
+      lines.push("");
+      lines.push("أي استفسار عن الاسترداد كلمني على " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+      lines.push("");
+      lines.push(signature("ar"));
+      return lines.join("\n");
+    }
+    var e = [
+      "Hello " + c + ",",
+      "",
+      "We have received and processed your cancellation request for " + dest + " (" + ref + "). Here are the details:",
+      "",
+      "• Cancellation policy applied: " + t(val("cancelPolicy"), "سياسة الإلغاء", "Cancellation policy"),
+      "• Refund amount: " + t(val("refundAmount"), "المبلغ المسترد", "Refund amount"),
+      "• Refund timeline: " + t(val("refundTimeline"), "مدة الاسترداد", "Refund timeline")
+    ];
+    if(val("cancelFee")) e.push("• Cancellation fee: " + val("cancelFee"));
+    e.push("");
+    e.push("We are sorry the trip did not go ahead. If you would prefer to postpone instead of cancelling, let me know and I will check the available options before we close the file.");
+    e.push("");
+    e.push("For any question about the refund, call me on " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+    e.push("");
+    e.push(signature("en"));
+    return e.join("\n");
+  }
+
+  function enquiry(lang){
+    var t = mk(lang), c = t(lang === "ar" ? val("customerName") : enCustomer(), "اسم العميل", "Customer name");
+    var agency = t(lang === "ar" ? val("agencyName") : (val("agencyNameEn") || val("agencyName")), "اسم الوكالة", "Agency name");
+    var dest = t(lang === "ar" ? val("destination") : enDest(), "الوجهة", "Destination");
+    if(lang === "ar"){
+      var lines = [
+        "السلام عليكم " + c + "،",
+        "",
+        "شكرًا لتواصلك مع " + agency + ".",
+        "",
+        "بخصوص استفسارك عن " + dest + ":",
+        "",
+        t("", "اكتب هنا الرد على استفسار العميل", "Answer to the customer's question"),
+        ""
+      ];
+      if(val("notes")){ lines.push("ملاحظات: " + val("notes")); lines.push(""); }
+      lines.push("ولو تحب أجهزلك عرض سعر تفصيلي، ابعتلي تواريخ السفر وعدد المسافرين وأنا أرد عليك.");
+      lines.push("");
+      lines.push("تحت أمرك في أي وقت على " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+      lines.push("");
+      lines.push(signature("ar"));
+      return lines.join("\n");
+    }
+    var e = [
+      "Hello " + c + ",",
+      "",
+      "Thank you for contacting " + agency + ".",
+      "",
+      "Regarding your enquiry about " + dest + ":",
+      "",
+      t("", "اكتب هنا الرد على استفسار العميل", "Answer to the customer's question"),
+      ""
+    ];
+    if(val("notes")){ e.push("Notes: " + val("notes")); e.push(""); }
+    e.push("If you would like a detailed quote, send me your travel dates and the number of travellers and I will get back to you.");
+    e.push("");
+    e.push("You can reach me any time on " + t(val("agencyPhone"), "رقم الهاتف", "phone number") + ".");
+    e.push("");
+    e.push(signature("en"));
+    return e.join("\n");
+  }
+
+  var BUILDERS = { quote:quote, confirm:confirm, cancel:cancel, enquiry:enquiry };
+
+  // ---------- render ----------
+  function placeholders(text){
+    var seen = {}, out = [];
+    var m = text.match(/\[[^\]\n]{1,60}\]/g) || [];
+    m.forEach(function(x){ if(!seen[x]){ seen[x] = 1; out.push(x); } });
+    return out;
+  }
+
+  function renderChips(lang, text){
+    var box = el(lang === "ar" ? "arChips" : "enChips");
+    var ph = placeholders(text);
+    box.innerHTML = "";
+    if(!ph.length){
+      var ok = document.createElement("span");
+      ok.className = "chip ok";
+      ok.textContent = lang === "ar" ? "كل البيانات مكتملة ✓" : "all fields filled ✓";
+      box.appendChild(ok);
+      return;
+    }
+    var head = document.createElement("span");
+    head.className = "chip";
+    head.textContent = lang === "ar" ? ("ناقص " + ph.length + ":") : (ph.length + " to fill:");
+    box.appendChild(head);
+    ph.forEach(function(p){
+      var s = document.createElement("span");
+      s.className = "chip";
+      s.textContent = p;
+      box.appendChild(s);
+    });
+  }
+
+  function setReset(lang, hide){
+    var b = document.querySelector("[data-reset=\"" + lang + "\"]");
+    if(b) b.hidden = hide;
+  }
+
+  function render(force){
+    var builder = BUILDERS[state.type];
+    ["ar","en"].forEach(function(lang){
+      var area = el(lang === "ar" ? "arOut" : "enOut");
+      if(force || !state.edited[lang]){
+        area.value = builder(lang);
+        state.edited[lang] = false;
+        el(lang === "ar" ? "arBadge" : "enBadge").textContent = lang === "ar" ? "جاهز" : "ready";
+        el(lang === "ar" ? "arBadge" : "enBadge").classList.remove("edit");
+        setReset(lang, true);
+      }
+      renderChips(lang, area.value);
+    });
+    el("cancelBox").hidden = state.type !== "cancel";
+  }
+
+  // ---------- persistence ----------
+  function save(){
+    try{
+      var data = {};
+      FIELDS.forEach(function(f){ data[f] = el(f).value; });
+      data.__type = state.type;
+      localStorage.setItem("travelReplyTool.v1", JSON.stringify(data));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem("travelReplyTool.v1");
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      FIELDS.forEach(function(f){
+        if(typeof data[f] === "string" && el(f)) el(f).value = data[f];
+      });
+      if(data.__type && BUILDERS[data.__type]) setType(data.__type, true);
+    }catch(e){}
+  }
+
+  function setType(t, silent){
+    state.type = t;
+    Array.prototype.forEach.call(document.querySelectorAll(".type-btn"), function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.type === t));
+    });
+    if(!silent){ state.edited = {ar:false,en:false}; render(true); save(); }
+  }
+
+  // ---------- copy ----------
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); resolve(); }
+      catch(err){ reject(err); }
+      document.body.removeChild(ta);
+    });
+  }
+  function flash(){
+    var m = el("copiedMsg");
+    m.hidden = false;
+    setTimeout(function(){ m.hidden = true; }, 1600);
+  }
+
+  // ---------- wiring ----------
+  document.addEventListener("input", function(ev){
+    if(ev.target.tagName === "TEXTAREA" && (ev.target.id === "arOut" || ev.target.id === "enOut")) return;
+    save();
+    if(ev.target.id === "dateFrom" || ev.target.id === "dateTo"){
+      var n = calcNights();
+      if(n && !val("nights")) el("nights").value = n;
+    }
+    render(false);
+  });
+
+  ["arOut","enOut"].forEach(function(id){
+    el(id).addEventListener("input", function(){
+      var lang = id === "arOut" ? "ar" : "en";
+      state.edited[lang] = true;
+      var badge = el(lang === "ar" ? "arBadge" : "enBadge");
+      badge.textContent = lang === "ar" ? "معدّل يدويًا" : "edited";
+      badge.classList.add("edit");
+      setReset(lang, false);
+      renderChips(lang, el(id).value);
+    });
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var lang = b.dataset.copy;
+      copyText(el(lang === "ar" ? "arOut" : "enOut").value).then(flash, function(){});
+    });
+  });
+
+  document.querySelectorAll("[data-reset]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.edited[b.dataset.reset] = false;
+      render(false);
+    });
+  });
+
+  document.getElementById("copyBoth").addEventListener("click", function(){
+    var text = el("arOut").value + "\n\n\n" + el("enOut").value;
+    copyText(text).then(flash, function(){});
+  });
+
+  document.getElementById("clearSaved").addEventListener("click", function(){
+    try{ localStorage.removeItem("travelReplyTool.v1"); }catch(e){}
+    FIELDS.forEach(function(f){ if(el(f)) el(f).value = (f === "currency" ? "EGP" : ""); });
+    el("priceBasis").value = "person";
+    render(true);
+  });
+
+  document.querySelectorAll(".type-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setType(b.dataset.type, false); });
+  });
+
+  load();
+  if(!val("currency")) el("currency").value = "EGP";
+  render(true);
+})();
+</script>
+</body>
+</html>
